@@ -1,9 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, tradesTable } from "@workspace/db";
-import { and, eq, sql, asc } from "drizzle-orm";
 import { ImportTradesBody } from "@workspace/api-zod";
-
-const STARTING_BALANCE = 100000;
 
 const router: IRouter = Router();
 
@@ -15,7 +12,6 @@ const router: IRouter = Router();
  *   "2024-01-15T09:30:00.000Z"
  *   "1/15/2024 9:30"
  *   "01/15/2024 09:30:00"
- *   "15/01/2024 09:30:00"  (DD/MM/YYYY — tried as fallback)
  */
 function normalizeTimestamp(raw: string): string | null {
   const s = raw.trim();
@@ -50,10 +46,6 @@ function normalizeTimestamp(raw: string): string | null {
   return null;
 }
 
-function makeDedupeKey(timestamp: string, symbol: string, direction: string, pnl: number): string {
-  return `${timestamp}|${symbol.toUpperCase()}|${direction}|${pnl}`;
-}
-
 router.post("/trades/import", async (req, res): Promise<void> => {
   const parsed = ImportTradesBody.safeParse(req.body);
   if (!parsed.success) {
@@ -62,20 +54,6 @@ router.post("/trades/import", async (req, res): Promise<void> => {
   }
 
   const incoming = parsed.data.trades;
-
-  // Load existing trades to build a dedupe set
-  const existing = await db
-    .select({
-      timestamp: tradesTable.timestamp,
-      symbol: tradesTable.symbol,
-      direction: tradesTable.direction,
-      pnl: tradesTable.pnl,
-    })
-    .from(tradesTable);
-
-  const existingKeys = new Set(
-    existing.map((t) => makeDedupeKey(t.timestamp, t.symbol, t.direction, t.pnl))
-  );
 
   type RowError = { rowIndex: number; raw: string; reason: string };
   const errors: RowError[] = [];
@@ -87,8 +65,7 @@ router.post("/trades/import", async (req, res): Promise<void> => {
     balance: number;
   }[] = [];
 
-  let skipped = 0;
-
+  // ── Per-row validation ───────────────────────────────────────────────────
   for (let i = 0; i < incoming.length; i++) {
     const row = incoming[i];
     const rawStr = JSON.stringify(row);
@@ -100,7 +77,6 @@ router.post("/trades/import", async (req, res): Promise<void> => {
       continue;
     }
 
-    // Validate the normalized date is real
     const dateCheck = new Date(ts.replace(" ", "T"));
     if (isNaN(dateCheck.getTime())) {
       errors.push({ rowIndex: i + 1, raw: rawStr, reason: `Invalid date: "${row.timestamp}"` });
@@ -139,40 +115,45 @@ router.post("/trades/import", async (req, res): Promise<void> => {
       continue;
     }
 
-    // 6. Deduplicate: skip if exact match already in DB
-    const key = makeDedupeKey(ts, symbol, dir, pnl);
-    if (existingKeys.has(key)) {
-      skipped++;
-      continue;
-    }
-
-    // 7. Deduplicate within this batch
-    existingKeys.add(key);
     toInsert.push({ timestamp: ts, symbol, direction: dir, pnl, balance });
   }
 
-  // Insert valid rows in batches of 100
+  // ── Bulk insert with DB-level deduplication ──────────────────────────────
+  // The trades table has a UNIQUE constraint on (timestamp, symbol, direction, pnl, balance).
+  // ON CONFLICT DO NOTHING skips any row that already exists — no in-memory set needed,
+  // no float-precision mismatch possible, and genuinely back-to-back identical trades
+  // (same time/symbol/direction/pnl but different running balance) are still allowed.
+  let imported = 0;
+  let skipped = 0;
+
   if (toInsert.length > 0) {
     const BATCH = 100;
     for (let i = 0; i < toInsert.length; i += BATCH) {
       const batch = toInsert.slice(i, i + BATCH);
-      await db.insert(tradesTable).values(
-        batch.map((r) => ({
-          timestamp: r.timestamp,
-          symbol: r.symbol,
-          direction: r.direction,
-          pnl: r.pnl,
-          balance: r.balance,
-          tags: [],
-          potentialDuplicate: false,
-        }))
-      );
+      const result = await db
+        .insert(tradesTable)
+        .values(
+          batch.map((r) => ({
+            timestamp: r.timestamp,
+            symbol: r.symbol,
+            direction: r.direction,
+            pnl: r.pnl,
+            balance: r.balance,
+            tags: [],
+            potentialDuplicate: false,
+          }))
+        )
+        .onConflictDoNothing()
+        .returning({ id: tradesTable.id });
+
+      imported += result.length;
+      skipped += batch.length - result.length;
     }
   }
 
   res.json({
     processed: incoming.length,
-    imported: toInsert.length,
+    imported,
     skipped,
     errors,
   });
