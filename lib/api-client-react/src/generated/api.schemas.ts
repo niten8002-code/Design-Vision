@@ -77,6 +77,31 @@ export interface TradeListResponse {
   pageSize: number;
 }
 
+export interface TradeImportRow {
+  timestamp: string;
+  symbol: string;
+  direction: string;
+  pnl: number;
+  balance: number;
+}
+
+export interface TradeImportRequest {
+  trades: TradeImportRow[];
+}
+
+export interface ImportRowError {
+  rowIndex: number;
+  raw: string;
+  reason: string;
+}
+
+export interface ImportReport {
+  processed: number;
+  imported: number;
+  skipped: number;
+  errors: ImportRowError[];
+}
+
 export interface DashboardStats {
   totalTrades: number;
   winRate: number;

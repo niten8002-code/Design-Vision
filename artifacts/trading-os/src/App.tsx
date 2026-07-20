@@ -9,6 +9,7 @@ import { Dashboard } from '@/pages/dashboard';
 import { Trades } from '@/pages/trades';
 import { Performance } from '@/pages/performance';
 import { Settings } from '@/pages/settings';
+import { Import } from '@/pages/import';
 import { Layout } from '@/components/layout';
 
 const queryClient = new QueryClient({
@@ -27,6 +28,7 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/trades" component={Trades} />
         <Route path="/performance" component={Performance} />
+        <Route path="/import" component={Import} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>

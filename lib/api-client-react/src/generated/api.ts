@@ -28,11 +28,13 @@ import type {
   GetRecentTradesParams,
   GetTopSymbolsParams,
   HealthStatus,
+  ImportReport,
   ListTradesParams,
   MonthlyPnl,
   RecentTrade,
   SymbolStats,
   Trade,
+  TradeImportRequest,
   TradeInput,
   TradeListResponse,
   TradeUpdate
@@ -295,6 +297,77 @@ export const useCreateTrade = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateTradeMutationOptions(options));
+    }
+
+export const getImportTradesUrl = () => {
+
+
+
+
+  return `/api/trades/import`
+}
+
+/**
+ * @summary Bulk import trades from parsed CSV rows
+ */
+export const importTrades = async (tradeImportRequest: TradeImportRequest, options?: RequestInit): Promise<ImportReport> => {
+
+  return customFetch<ImportReport>(getImportTradesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(tradeImportRequest)
+  }
+);}
+
+
+
+
+
+export const getImportTradesMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importTrades>>, TError,{data: BodyType<TradeImportRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importTrades>>, TError,{data: BodyType<TradeImportRequest>}, TContext> => {
+
+const mutationKey = ['importTrades'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importTrades>>, {data: BodyType<TradeImportRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  importTrades(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportTradesMutationResult = NonNullable<Awaited<ReturnType<typeof importTrades>>>
+    export type ImportTradesMutationBody = BodyType<TradeImportRequest>
+    export type ImportTradesMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Bulk import trades from parsed CSV rows
+ */
+export const useImportTrades = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importTrades>>, TError,{data: BodyType<TradeImportRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importTrades>>,
+        TError,
+        {data: BodyType<TradeImportRequest>},
+        TContext
+      > => {
+      return useMutation(getImportTradesMutationOptions(options));
     }
 
 export const getGetTradeUrl = (id: number,) => {

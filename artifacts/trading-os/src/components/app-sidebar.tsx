@@ -12,6 +12,7 @@ import {
   Settings,
   TrendingUp,
   TrendingDown,
+  Upload,
 } from "lucide-react";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,6 +22,7 @@ const NAV = [
   { label: "Dashboard", href: "/", Icon: LayoutDashboard },
   { label: "Trades", href: "/trades", Icon: ArrowRightLeft },
   { label: "Performance", href: "/performance", Icon: BarChart3 },
+  { label: "Import", href: "/import", Icon: Upload },
   { label: "Settings", href: "/settings", Icon: Settings },
 ];
 

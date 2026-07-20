@@ -84,6 +84,31 @@ export const CreateTradeResponse = zod.object({
 
 
 /**
+ * @summary Bulk import trades from parsed CSV rows
+ */
+export const ImportTradesBody = zod.object({
+  "trades": zod.array(zod.object({
+  "timestamp": zod.string(),
+  "symbol": zod.string(),
+  "direction": zod.string(),
+  "pnl": zod.number(),
+  "balance": zod.number()
+}))
+})
+
+export const ImportTradesResponse = zod.object({
+  "processed": zod.number(),
+  "imported": zod.number(),
+  "skipped": zod.number(),
+  "errors": zod.array(zod.object({
+  "rowIndex": zod.number(),
+  "raw": zod.string(),
+  "reason": zod.string()
+}))
+})
+
+
+/**
  * @summary Get a single trade
  */
 export const GetTradeParams = zod.object({
