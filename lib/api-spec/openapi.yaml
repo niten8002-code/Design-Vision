@@ -3,20 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Trading OS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: trades
+    description: Trade log operations
+  - name: dashboard
+    description: Dashboard analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +28,487 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /trades:
+    get:
+      operationId: listTrades
+      tags: [trades]
+      summary: List all trades
+      parameters:
+        - name: direction
+          in: query
+          schema:
+            type: string
+            enum: [Long, Short]
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          schema:
+            type: string
+            enum: [win, loss, breakeven]
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [timestamp, symbol, pnl, balance]
+            default: timestamp
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: List of trades
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradeListResponse"
+
+    post:
+      operationId: createTrade
+      tags: [trades]
+      summary: Create a new trade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /trades/{id}:
+    get:
+      operationId: getTrade
+      tags: [trades]
+      summary: Get a single trade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trade
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      operationId: updateTrade
+      tags: [trades]
+      summary: Update a trade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteTrade
+      tags: [trades]
+      summary: Delete a trade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, all]
+            default: all
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/equity-curve:
+    get:
+      operationId: getEquityCurve
+      tags: [dashboard]
+      summary: Get equity curve data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, all]
+            default: all
+      responses:
+        "200":
+          description: Equity curve data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EquityPoint"
+
+  /dashboard/monthly-pnl:
+    get:
+      operationId: getMonthlyPnl
+      tags: [dashboard]
+      summary: Get monthly P&L breakdown
+      responses:
+        "200":
+          description: Monthly P&L data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyPnl"
+
+  /dashboard/top-symbols:
+    get:
+      operationId: getTopSymbols
+      tags: [dashboard]
+      summary: Get top symbols by P&L
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Top symbols
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SymbolStats"
+
+  /dashboard/recent-trades:
+    get:
+      operationId: getRecentTrades
+      tags: [dashboard]
+      summary: Get recent trades
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent trades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentTrade"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Trade:
+      type: object
+      required: [id, timestamp, symbol, direction, pnl, balance, tags, potentialDuplicate, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        symbol:
+          type: string
+        direction:
+          type: string
+          enum: [Long, Short]
+        pnl:
+          type: number
+        balance:
+          type: number
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        potentialDuplicate:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    TradeInput:
+      type: object
+      required: [timestamp, symbol, direction, pnl]
+      properties:
+        timestamp:
+          type: string
+        symbol:
+          type: string
+        direction:
+          type: string
+          enum: [Long, Short]
+        pnl:
+          type: number
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    TradeUpdate:
+      type: object
+      properties:
+        timestamp:
+          type: string
+        symbol:
+          type: string
+        direction:
+          type: string
+          enum: [Long, Short]
+        pnl:
+          type: number
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    TradeListResponse:
+      type: object
+      required: [trades, total, page, pageSize]
+      properties:
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Trade"
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    DashboardStats:
+      type: object
+      required:
+        - totalTrades
+        - winRate
+        - profitFactor
+        - totalPnl
+        - currentBalance
+        - startingBalance
+        - avgWin
+        - avgLoss
+        - avgPnl
+        - bestTrade
+        - worstTrade
+        - maxDrawdownPct
+        - currentStreak
+        - longestWinStreak
+        - longestLossStreak
+        - totalWins
+        - totalLosses
+        - totalBreakeven
+      properties:
+        totalTrades:
+          type: integer
+        winRate:
+          type: number
+        profitFactor:
+          type: number
+        totalPnl:
+          type: number
+        currentBalance:
+          type: number
+        startingBalance:
+          type: number
+        avgWin:
+          type: number
+        avgLoss:
+          type: number
+        avgPnl:
+          type: number
+        bestTrade:
+          type: number
+        worstTrade:
+          type: number
+        maxDrawdownPct:
+          type: number
+        currentStreak:
+          type: integer
+        longestWinStreak:
+          type: integer
+        longestLossStreak:
+          type: integer
+        totalWins:
+          type: integer
+        totalLosses:
+          type: integer
+        totalBreakeven:
+          type: integer
+
+    RecentTrade:
+      type: object
+      required: [id, timestamp, symbol, direction, pnl]
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        symbol:
+          type: string
+        direction:
+          type: string
+          enum: [Long, Short]
+        pnl:
+          type: number
+
+    EquityPoint:
+      type: object
+      required: [timestamp, balance, cumulativePnl, tradeIndex]
+      properties:
+        timestamp:
+          type: string
+        balance:
+          type: number
+        cumulativePnl:
+          type: number
+        tradeIndex:
+          type: integer
+
+    MonthlyPnl:
+      type: object
+      required: [month, pnl, trades, wins, losses, winRate]
+      properties:
+        month:
+          type: string
+        pnl:
+          type: number
+        trades:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        winRate:
+          type: number
+
+    SymbolStats:
+      type: object
+      required: [symbol, pnl, trades, wins, losses, winRate, avgPnl, bestTrade, worstTrade]
+      properties:
+        symbol:
+          type: string
+        pnl:
+          type: number
+        trades:
+          type: integer
+        wins:
+          type: integer
+        losses:
+          type: integer
+        winRate:
+          type: number
+        avgPnl:
+          type: number
+        bestTrade:
+          type: number
+        worstTrade:
+          type: number

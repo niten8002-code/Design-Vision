@@ -1,0 +1,272 @@
+This is NOT a new project.
+
+You are continuing development of an existing production-grade trading platform.
+
+Before writing a single line of code:
+
+• Inspect the entire codebase.
+• Understand every component.
+• Understand the design system.
+• Understand the architecture.
+• Understand the data flow.
+• Understand how analytics are calculated.
+• Identify technical debt.
+• Identify unfinished work.
+
+Do NOT rewrite existing functionality.
+
+Do NOT replace libraries unless technically necessary.
+
+Continue from the current architecture.
+
+====================================================
+
+MISSION
+
+I am NOT building another dashboard.
+
+I am building the best-looking and most premium personal trading operating system.
+
+The goal is that if someone saw screenshots online they would think this is a $30–100/month SaaS.
+
+Every design decision should feel intentional.
+
+Every animation should feel smooth.
+
+Every component should feel handcrafted.
+
+====================================================
+
+DESIGN PHILOSOPHY
+
+Think:
+
+Apple
+Linear
+Raycast
+Vercel
+Stripe
+TradingView
+TradeZella
+Arc Browser
+Framer
+
+Do NOT copy.
+
+Only understand why those products feel premium.
+
+====================================================
+
+VISUAL STYLE
+
+Dark mode first.
+
+Minimal.
+
+Elegant.
+
+Luxury.
+
+Sophisticated.
+
+Modern fintech.
+
+Use glassmorphism VERY lightly.
+
+Glass should only exist where it improves hierarchy.
+
+No "Windows Vista" glass.
+
+Use soft blur.
+
+Very subtle transparency.
+
+Beautiful gradients.
+
+Premium shadows.
+
+Soft borders.
+
+Excellent spacing.
+
+Perfect alignment.
+
+Large breathing room.
+
+Nothing should look like a template.
+
+====================================================
+
+COLOR SYSTEM
+
+Primary background:
+Deep charcoal / midnight navy
+
+Accent:
+Royal violet
+Electric indigo
+
+Success:
+Rich emerald
+
+Loss:
+Modern crimson
+
+Highlights:
+Soft cyan
+Soft purple glow
+
+No oversaturated colors.
+
+No random gradients.
+
+Gradients should look expensive.
+
+====================================================
+
+TYPOGRAPHY
+
+Inter
+
+JetBrains Mono
+
+Financial numbers should dominate the interface.
+
+Large account value.
+
+Large P&L.
+
+Large equity.
+
+Small labels.
+
+Perfect visual hierarchy.
+
+====================================================
+
+MOTION
+
+Everything should feel alive.
+
+Use smooth motion.
+
+Page transitions.
+
+Hover animations.
+
+Animated counters.
+
+Smooth chart transitions.
+
+Animated tabs.
+
+Micro interactions.
+
+Loading skeletons.
+
+No flashy effects.
+
+Target 60fps.
+
+====================================================
+
+LAYOUT
+
+Completely rethink the dashboard.
+
+Do NOT make another grid of equal cards.
+
+Create hierarchy.
+
+Hero section.
+
+Large equity.
+
+Large account value.
+
+Beautiful equity curve.
+
+Important metrics grouped naturally.
+
+Everything else secondary.
+
+The dashboard should immediately answer:
+
+How am I performing?
+
+How much money do I have?
+
+What is today's status?
+
+Where is my risk?
+
+====================================================
+
+CHARTS
+
+Charts should become the centerpiece.
+
+Professional.
+
+Elegant.
+
+Responsive.
+
+Smooth.
+
+Interactive.
+
+Excellent tooltips.
+
+Beautiful axes.
+
+Subtle gradients.
+
+Premium styling.
+
+====================================================
+
+UX
+
+Every click should feel satisfying.
+
+Every page should load smoothly.
+
+Everything should feel effortless.
+
+Think about traders who use this 8 hours per day.
+
+====================================================
+
+QUALITY BAR
+
+Do not stop at "good."
+
+If any screen still looks like a generic admin dashboard,
+redesign it.
+
+Keep refining until it looks like a premium commercial trading platform.
+
+====================================================
+
+WORK STYLE
+
+Never rush.
+
+Think first.
+
+Design first.
+
+Build second.
+
+Polish third.
+
+If something already looks excellent, keep it.
+
+Only improve where improvement is meaningful.
+
+My priority is quality over speed.
+
+I would rather have fewer features with exceptional execution than many features with mediocre design.
+
+Build something people would genuinely want to use every day.
