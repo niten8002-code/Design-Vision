@@ -1,0 +1,131 @@
+Before your quota runs out, I want you to prepare this project for handoff to another AI and future development.
+
+Do NOT add any new features.
+
+Instead, perform these tasks:
+
+1. Create a PROJECT_OVERVIEW.md containing:
+- Full project architecture
+- Folder structure
+- Technology stack
+- Frontend architecture
+- Backend architecture
+- Database schema
+- API endpoints
+- Authentication (if any)
+- Charts and analytics implementation
+- Design system
+- State management
+- Routing structure
+- Import pipeline
+- CSV parser
+- Duplicate protection logic
+- Any technical decisions that future developers should know
+
+2. Create a DEVELOPMENT_STATUS.md
+
+Include:
+
+✅ Completed features
+
+✅ Partially completed features
+
+⏳ Planned features
+
+🐞 Known issues
+
+💡 Future improvements
+
+📈 Performance considerations
+
+3. Create a ROADMAP.md
+
+Organize into:
+
+Phase 1 — Foundation (Completed)
+
+Phase 2 — Analytics
+
+Phase 3 — Trading Journal
+
+Phase 4 — Premium UI
+
+Phase 5 — AI Insights
+
+Phase 6 — Future Expansion
+
+For every unfinished feature explain:
+- why it exists
+- how it should work
+- where it belongs
+- implementation suggestions
+
+4. Create a DESIGN_SYSTEM.md
+
+Document:
+
+Typography
+
+Spacing
+
+Colors
+
+Border radius
+
+Motion
+
+Animations
+
+Glass effects
+
+Gradients
+
+Icons
+
+Cards
+
+Charts
+
+Buttons
+
+Forms
+
+Tables
+
+Sidebar
+
+Overall visual philosophy
+
+5. Create an AI_HANDOFF.md
+
+This should be written specifically for another AI agent.
+
+Explain:
+- everything already completed
+- coding conventions
+- architecture decisions
+- important files
+- things that should never be rewritten
+- remaining work
+- current priorities
+- design philosophy
+
+6. Clean the codebase.
+
+Remove dead code.
+
+Remove unused imports.
+
+Remove experimental files.
+
+Leave comments only where they provide long-term value.
+
+7. Make sure the project builds successfully without errors.
+
+8. Create a FINAL_PROJECT_SUMMARY.md with a complete overview of the application.
+
+Do NOT redesign anything.
+Do NOT add new features.
+Do NOT refactor working systems unnecessarily.
+
+Your only objective is to leave this project in the best possible state for another AI to continue development immediately.
